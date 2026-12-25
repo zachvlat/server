@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Server Project — a self-hosted Docker stack for your private digital life. Run media, productivity, and utility services with a single Docker Compose setup.">
+  <title>Server Project — Your Private Digital Life, Self-Hosted</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-elev: #121821;
+      --bg-elev-2: #18212d;
+      --text: #e8eef6;
+      --muted: #9aa8ba;
+      --line: #223043;
+      --accent: #5ee1a2;
+      --accent-2: #6ab7ff;
+      --accent-warm: #ffbf69;
+      --danger: #ff8a8a;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.25);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .container {
+      width: min(100% - 48px, var(--max));
+      margin-inline: auto;
+    }
+
+    /* Top nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(11, 15, 20, 0.82);
+      border-bottom: 1px solid rgba(34, 48, 67, 0.7);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+      min-height: 68px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent) 0%, #3bcfca 45%, var(--accent-2) 100%);
+      display: grid;
+      place-items: center;
+      color: #082018;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(94, 225, 162, 0.25);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #1a2432;
+      border: 1px solid #2a3a50;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-cta:hover {
+      background: #202d3f;
+      border-color: #3a4f6a;
+      transform: translateY(-1px);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-weight: 650;
+      font-size: 0.98rem;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #062315;
+      box-shadow: 0 8px 24px rgba(94, 225, 162, 0.22);
+    }
+    .btn-primary:hover {
+      background: #74e8b1;
+      box-shadow: 0 10px 28px rgba(94, 225, 162, 0.3);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border-color: #31445d;
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: #44607f;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 88px 0 56px;
+      overflow: clip;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(ellipse 900px 420px at 15% -10%, rgba(94, 225, 162, 0.20), transparent 70%),
+        radial-gradient(ellipse 700px 380px at 85% 10%, rgba(106, 183, 255, 0.16), transparent 70%),
+        linear-gradient(180deg, #0d141d 0%, var(--bg) 100%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 40px;
+      align-items: end;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(94, 225, 162, 0.1);
+      border: 1px solid rgba(94, 225, 162, 0.28);
+      color: #9af0c8;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      margin-bottom: 22px;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(94, 225, 162, 0.12);
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-size: clamp(2.2rem, 5.6vw, 4.1rem);
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      font-weight: 800;
+      max-width: 900px;
+    }
+    .hero h1 .accent {
+      color: var(--accent);
+    }
+    .lead {
+      margin: 0;
+      font-size: clamp(1.02rem, 2vw, 1.22rem);
+      color: #c3cfdd;
+      max-width: 720px;
+      line-height: 1.75;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 32px;
+    }
+    .hero-meta {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .meta-check {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .hero-panel {
+      background: linear-gradient(180deg, rgba(24, 33, 45, 0.95), rgba(18, 24, 33, 0.95));
+      border: 1px solid #2a3a50;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .panel-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #8fa2b8;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-dots {
+      display: inline-flex;
+      gap: 7px;
+    }
+    .panel-dots i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #33465d;
+      display: block;
+    }
+    .panel-dots i:nth-child(1) { background: #ff7b72; }
+    .panel-dots i:nth-child(2) { background: #ffbf69; }
+    .panel-dots i:nth-child(3) { background: #5ee1a2; }
+    .stat-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 14px;
+    }
+    .stat-list li {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid #223144;
+    }
+    .stat-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 2px;
+    }
+    .stat-name {
+      color: #c9d6e5;
+      font-size: 0.94rem;
+    }
+    .stat-name small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+    .stat-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+    .stat-value.blue { color: #8cc8ff; }
+    .stat-value.warm { color: #ffd28a; }
+
+    /* Sections */
+    section {
+      padding: 72px 0;
+    }
+    .section-header {
+      margin-bottom: 34px;
+      max-width: 700px;
+    }
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(1.7rem, 3.5vw, 2.7rem);
+      line-height: 1.18;
+      letter-spacing: -0.8px;
+      font-weight: 780;
+    }
+    .section-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.04rem;
+      line-height: 1.75;
+    }
+
+    /* Feature cards */
+    .features {
+      border-bottom: 1px solid var(--line);
+      background: #0c1118;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-2px);
+      border-color: #34506f;
+      background: #141c27;
+    }
+    .feature-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+      background: rgba(94, 225, 162, 0.1);
+      border: 1px solid rgba(94, 225, 162, 0.18);
+    }
+    .feature-icon.blue {
+      background: rgba(106, 183, 255, 0.1);
+      border-color: rgba(106, 183, 255, 0.18);
+    }
+    .feature-icon.warm {
+      background: rgba(255, 191, 105, 0.1);
+      border-color: rgba(255, 191, 105, 0.18);
+    }
+    .feature-icon.purple {
+      background: rgba(196, 167, 255, 0.1);
+      border-color: rgba(196, 167, 255, 0.18);
+    }
+    .feature-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      line-height: 1.3;
+      letter-spacing: -0.2px;
+    }
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.7;
+    }
+
+    /* Services */
+    .services {
+      padding-top: 76px;
+      padding-bottom: 76px;
+    }
+    .service-groups {
+      display: grid;
+      gap: 28px;
+    }
+    .service-group {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px;
+    }
+    .group-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #223144;
+      flex-wrap: wrap;
+    }
+    .group-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .group-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      background: #182333;
+      border: 1px solid #2a3a50;
+      flex-shrink: 0;
+    }
+    .group-title {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.2px;
+    }
+    .group-sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .group-count {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #9bb0c8;
+      background: #182333;
+      border: 1px solid #2a3a50;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .service-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+      background: #0f151d;
+      border: 1px solid #1e2b3b;
+      border-radius: 12px;
+      min-height: 140px;
+      transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+    }
+    .service-card:hover {
+      border-color: #35506f;
+      transform: translateY(-1px);
+      background: #111924;
+    }
+    .service-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .service-name {
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.3;
+      letter-spacing: -0.1px;
+    }
+    .service-port {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: #8fb1d6;
+      background: rgba(106, 183, 255, 0.08);
+      border: 1px solid rgba(106, 183, 255, 0.16);
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .service-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.65;
+      flex-grow: 1;
+    }
+    .service-link {
+      font-size: 0.82rem;
+      color: #a8d9be;
+      font-weight: 600;
+      margin-top: auto;
+    }
+    .service-card:hover .service-link {
+      color: var(--accent);
+    }
+
+    /* Setup */
+    .setup {
+      background: #0c1118;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .setup-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .steps {
+      display: grid;
+      gap: 16px;
+    }
+    .step {
+      display: flex;
+      gap: 18px;
+      padding: 20px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(94, 225, 162, 0.12);
+      border: 1px solid rgba(94, 225, 162, 0.25);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .step h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+    .code-panel {
+      background: #0a1017;
+      border: 1px solid #26354a;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      background: #121a24;
+      border-bottom: 1px solid #223144;
+    }
+    .code-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .code-dots {
+      display: inline-flex;
+      gap: 7px;
+    }
+    .code-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #33465d;
+    }
+    .code-dots span:nth-child(1) { background: #ff7b72; }
+    .code-dots span:nth-child(2) { background: #ffbf69; }
+    .code-dots span:nth-child(3) { background: #5ee1a2; }
+    .code-title {
+      font-size: 0.82rem;
+      color: #9aabbe;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .code-lang {
+      font-size: 0.74rem;
+      color: #7f93a9;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    pre {
+      margin: 0;
+      padding: 22px 20px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: #d7e3f1;
+    }
+    .tok-comment { color: #70859d; }
+    .tok-cmd { color: #8de7ba; }
+    .tok-arg { color: #ffd28a; }
+    .tok-path { color: #9fd1ff; }
+
+    .note {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: rgba(255, 191, 105, 0.07);
+      border: 1px solid rgba(255, 191, 105, 0.22);
+      color: #f2ddb8;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    .note strong { color: #ffd28a; }
+
+    /* Footer */
+    .footer {
+      padding: 38px 0 48px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 28px;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .footer-left p {
+      margin: 0;
+      max-width: 560px;
+      line-height: 1.7;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+    }
+    .footer-links a {
+      color: #b8c8da;
+    }
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+    .footer-bottom {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: #7f93a9;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .setup-layout { grid-template-columns: 1fr; }
+      .hero { padding-top: 64px; }
+    }
+    @media (max-width: 720px) {
+      .container { width: min(100% - 40px, var(--max)); }
+      .nav-links { display: none; }
+      .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .feature-grid { grid-template-columns: 1fr; }
+      .service-group { padding: 22px; }
+      section { padding: 58px 0; }
+    }
+    @media (max-width: 520px) {
+      .service-grid { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .nav-cta span.nav-cta-label { display: none; }
+      .stat-list li { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Server Project home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>Server Project</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#services">Services</a>
+        <a href="#setup">Quick start</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/zachvlat/server" target="_blank" rel="noopener noreferrer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.98 10.98 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        <span class="nav-cta-label">View on GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero" aria-label="Introduction">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Self-hosted &middot; Docker-powered &middot; Yours to own</p>
+          <h1>Your private digital life,<br><span class="accent">on your own server.</span></h1>
+          <p class="lead">
+            Server Project is a ready-to-run Docker Compose stack that brings your media, files, passwords, feeds, and more under one roof. One repository, one configuration, a complete set of services you control.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#setup">Get started</a>
+            <a class="btn btn-secondary" href="#services">Explore services</a>
+          </div>
+          <div class="hero-meta" aria-label="Highlights">
+            <span><span class="meta-check" aria-hidden="true">&#10003;</span> 17 integrated services</span>
+            <span><span class="meta-check" aria-hidden="true">&#10003;</span> Single <code>compose.yml</code></span>
+            <span><span class="meta-check" aria-hidden="true">&#10003;</span> Managed with Nginx Proxy Manager</span>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Project at a glance">
+          <div class="panel-label">
+            <span>Project at a glance</span>
+            <span class="panel-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <ul class="stat-list">
+            <li>
+              <div class="stat-name">
+                Services included
+                <small>Media, productivity, utilities &amp; networking</small>
+              </div>
+              <div class="stat-value">17</div>
+            </li>
+            <li>
+              <div class="stat-name">
+                Deployment
+                <small>Containerized with Docker Compose</small>
+              </div>
+              <div class="stat-value blue">1 command</div>
+            </li>
+            <li>
+              <div class="stat-name">
+                Configuration
+                <small>Centralized paths, credentials &amp; settings</small>
+              </div>
+              <div class="stat-value warm">.env</div>
+            </li>
+            <li>
+              <div class="stat-name">
+                License
+                <small>Free and open source</small>
+              </div>
+              <div class="stat-value">GPL-3.0</div>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Why this project</p>
+          <h2 id="features-heading">Everything you need, thoughtfully wired together.</h2>
+          <p>A practical foundation for running your own services at home or on a server &mdash; without stitching everything together from scratch.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">&#128230;</div>
+            <h3>One stack, many services</h3>
+            <p>Stream movies, manage passwords, read feeds, host files, and more. All services are defined in a single Compose file that works as a cohesive whole.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon blue" aria-hidden="true">&#9881;&#65039;</div>
+            <h3>Simple configuration</h3>
+            <p>Set your paths, credentials, and preferences in one <code>.env</code> file. The stack picks them up so you can tailor it to your machine and your needs.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon warm" aria-hidden="true">&#128274;</div>
+            <h3>Private by design</h3>
+            <p>Keep your data on hardware you own. Self-hosting means your photos, library, passwords, and media stay under your control.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon purple" aria-hidden="true">&#128640;</div>
+            <h3>Quick to get running</h3>
+            <p>An included installer script sets up Docker on Debian/Ubuntu-based systems, and the Compose setup brings the whole stack up with a single command.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="services" id="services" aria-labelledby="services-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">What's inside</p>
+          <h2 id="services-heading">17 services, ready to serve.</h2>
+          <p>A curated selection of open-source apps covering media, personal productivity, and server utilities. Each one runs in its own container.</p>
+        </div>
+
+        <div class="service-groups">
+          <!-- Media -->
+          <div class="service-group">
+            <div class="group-header">
+              <div class="group-title-wrap">
+                <div class="group-icon" aria-hidden="true">&#127925;</div>
+                <div>
+                  <h3 class="group-title">Media &amp; entertainment</h3>
+                  <p class="group-sub">Stream, collect, and enjoy your library.</p>
+                </div>
+              </div>
+              <span class="group-count">7 services</span>
+            </div>
+            <div class="service-grid">
+              <a class="service-card" href="https://jellyfin.org" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Jellyfin</span>
+                  <span class="service-port">:8096</span>
+                </div>
+                <p class="service-desc">Your personal media server for movies, TV shows, and anime.</p>
+                <span class="service-link">jellyfin.org &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://www.navidrome.org" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Navidrome</span>
+                  <span class="service-port">:4533</span>
+                </div>
+                <p class="service-desc">A lightweight music server and streamer for your personal collection.</p>
+                <span class="service-link">navidrome.org &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://github.com/advplyr/audiobookshelf" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Audiobookshelf</span>
+                  <span class="service-port">:13378</span>
+                </div>
+                <p class="service-desc">Host and listen to your audiobooks and podcasts in one place.</p>
+                <span class="service-link">github.com &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://www.pinepods.online" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">PinePods</span>
+                  <span class="service-port">:8040</span>
+                </div>
+                <p class="service-desc">A self-hosted podcast manager with playback sync and discovery.</p>
+                <span class="service-link">pinepods.online &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://bpatrik.github.io/pigallery2" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">PiGallery2</span>
+                  <span class="service-port">:8082</span>
+                </div>
+                <p class="service-desc">A fast, directory-first photo gallery for browsing your pictures.</p>
+                <span class="service-link">pigallery2 &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://owncast.online/" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Owncast</span>
+                  <span class="service-port">:8083</span>
+                </div>
+                <p class="service-desc">Your own live-streaming server with chat, fully under your control.</p>
+                <span class="service-link">owncast.online &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://ytzero.app/" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">YT Zero</span>
+                  <span class="service-port">:3001</span>
+                </div>
+                <p class="service-desc">A clean, distraction-free way to follow YouTube content.</p>
+                <span class="service-link">ytzero.app &rarr;</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Productivity & personal -->
+          <div class="service-group">
+            <div class="group-header">
+              <div class="group-title-wrap">
+                <div class="group-icon" aria-hidden="true">&#128221;</div>
+                <div>
+                  <h3 class="group-title">Productivity &amp; personal</h3>
+                  <p class="group-sub">Your data, your workflow, your rules.</p>
+                </div>
+              </div>
+              <span class="group-count">5 services</span>
+            </div>
+            <div class="service-grid">
+              <a class="service-card" href="https://miniflux.app/" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Miniflux</span>
+                  <span class="service-port">:8070</span>
+                </div>
+                <p class="service-desc">A minimalist, fast RSS reader to keep up with the feeds you care about.</p>
+                <span class="service-link">miniflux.app &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://sabre.io/baikal" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Baikal</span>
+                  <span class="service-port">:5232</span>
+                </div>
+                <p class="service-desc">A lightweight CalDAV and CardDAV server for calendars and contacts.</p>
+                <span class="service-link">sabre.io/baikal &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://github.com/dani-garcia/vaultwarden" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Vaultwarden</span>
+                  <span class="service-port">:9445</span>
+                </div>
+                <p class="service-desc">A lightweight, self-hosted password manager compatible with Bitwarden clients.</p>
+                <span class="service-link">github.com &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://forgejo.org/" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Forgejo</span>
+                  <span class="service-port">:3000</span>
+                </div>
+                <p class="service-desc">A self-hosted Git forge for your repositories, issues, and collaboration.</p>
+                <span class="service-link">forgejo.org &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://filebrowserquantum.com" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">FileBrowser Quantum</span>
+                  <span class="service-port">:8182</span>
+                </div>
+                <p class="service-desc">A web file manager to browse, upload, and organize files on your server.</p>
+                <span class="service-link">filebrowserquantum.com &rarr;</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Utilities & network -->
+          <div class="service-group">
+            <div class="group-header">
+              <div class="group-title-wrap">
+                <div class="group-icon" aria-hidden="true">&#128295;</div>
+                <div>
+                  <h3 class="group-title">Utilities &amp; network</h3>
+                  <p class="group-sub">The tools that keep the stack running smoothly.</p>
+                </div>
+              </div>
+              <span class="group-count">5 services</span>
+            </div>
+            <div class="service-grid">
+              <a class="service-card" href="https://nginxproxymanager.com" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Nginx Proxy Manager</span>
+                  <span class="service-port">:81</span>
+                </div>
+                <p class="service-desc">Manage reverse proxies and SSL certificates through a simple web UI.</p>
+                <span class="service-link">nginxproxymanager.com &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://www.portainer.io" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Portainer</span>
+                  <span class="service-port">:9000</span>
+                </div>
+                <p class="service-desc">A web interface for managing Docker containers, images, and volumes.</p>
+                <span class="service-link">portainer.io &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://transmissionbt.com" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Transmission</span>
+                  <span class="service-port">:9091</span>
+                </div>
+                <p class="service-desc">A lightweight BitTorrent client with a web interface for downloads.</p>
+                <span class="service-link">transmissionbt.com &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://deemix.app" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Deemix</span>
+                  <span class="service-port">:6595</span>
+                </div>
+                <p class="service-desc">A music downloader to help build and manage your local library.</p>
+                <span class="service-link">deemix.app &rarr;</span>
+              </a>
+
+              <a class="service-card" href="https://zachvlat.github.io/twitchsen/" target="_blank" rel="noopener noreferrer">
+                <div class="service-top">
+                  <span class="service-name">Twitchsen</span>
+                  <span class="service-port">:4444</span>
+                </div>
+                <p class="service-desc">A self-hosted companion app for keeping up with Twitch streams.</p>
+                <span class="service-link">twitchsen &rarr;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup -->
+    <section class="setup" id="setup" aria-labelledby="setup-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Quick start</p>
+          <h2 id="setup-heading">Up and running in a few steps.</h2>
+          <p>Clone the repo, fill in your environment, and bring the stack to life with Docker Compose.</p>
+        </div>
+
+        <div class="setup-layout">
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div>
+                <h3>Clone the repository</h3>
+                <p>Grab the project files and move into the project directory on your machine.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div>
+                <h3>Configure your environment</h3>
+                <p>Edit <code>.env</code> to set your user/group IDs, timezone, media paths, and service credentials. This is where the stack becomes yours.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div>
+                <h3>Install Docker (if needed)</h3>
+                <p>Run the included <code>docker.sh</code> script to install Docker and Docker Compose on Debian/Ubuntu-based systems, then reboot or re-login to apply group changes.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div>
+                <h3>Launch the stack</h3>
+                <p>Start all services in the background with Docker Compose. Then open each service on its configured port and finish its first-time setup.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="code-panel">
+              <div class="code-bar">
+                <div class="code-bar-left">
+                  <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  <span class="code-title">terminal</span>
+                </div>
+                <span class="code-lang">bash</span>
+              </div>
+              <pre><code><span class="tok-comment"># 1. Clone the repository</span>
+<span class="tok-cmd">git</span> clone https://github.com/zachvlat/server.git
+<span class="tok-cmd">cd</span> <span class="tok-path">server</span>
+
+<span class="tok-comment"># 2. Configure your paths and credentials</span>
+<span class="tok-cmd">nano</span> <span class="tok-path">.env</span>
+
+<span class="tok-comment"># 3. Install Docker (Debian/Ubuntu/Raspbian)</span>
+<span class="tok-cmd">chmod</span> +x ./docker.sh
+<span class="tok-cmd">./docker.sh</span>
+<span class="tok-cmd">sudo</span> reboot
+
+<span class="tok-comment"># 4. Bring everything up</span>
+<span class="tok-cmd">cd</span> <span class="tok-path">server</span>
+<span class="tok-cmd">docker</span> compose up <span class="tok-arg">-d</span></code></pre>
+            </div>
+
+            <div class="note" role="note">
+              <strong>Heads up:</strong> The default ports and volume paths in the Compose file are examples. Check for port conflicts on your system and adjust paths in <code>.env</code> (and the Compose file if needed) before you start.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <div class="footer-brand">
+            <span class="brand-mark" aria-hidden="true" style="width:30px;height:30px;font-size:15px;border-radius:8px;">S</span>
+            <span>Server Project</span>
+          </div>
+          <p>A self-hosted Docker Compose stack for building your own private digital life. Built around open-source services you can trust and control.</p>
+        </div>
+        <div class="footer-links" aria-label="Footer links">
+          <a href="https://github.com/zachvlat/server" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/zachvlat/server/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href="https://github.com/zachvlat/server/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">License (GPL-3.0)</a>
+          <a href="#top">Back to top</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; Server Project. Open source under the GNU GPL v3 license.</span>
+        <span>Made for people who like to own their stuff.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
